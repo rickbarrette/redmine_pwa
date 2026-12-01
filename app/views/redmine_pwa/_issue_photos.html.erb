@@ -2,6 +2,8 @@
 <% content_for :header_tags do %>
   <%= javascript_include_tag 'pwa_upload', plugin: :redmine_pwa %>
 <% end %>
+<%# Phones only: pwa.css hides this on wider screens %>
+<div class="pwa-issue-photos">
 <hr />
 <%= tag.div class: 'pwa-uploader pwa-issue-uploader', data: RedminePwa.uploader_data(self, issue.id) do %>
   <p><strong><%= l(:label_pwa_photos_on_issue) %></strong></p>
@@ -24,4 +26,5 @@
     <button type="button" class="pwa-button pwa-submit" data-pwa-submit><%= l(:button_pwa_attach, id: issue.id) %></button>
   </div>
 <% end %>
+</div>
 <% end %>

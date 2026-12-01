@@ -42,6 +42,10 @@
 .pwa-install-flyout { margin-block-start: 0; }
 
 /* ---- Take photo / Add files ---- */
+/* The issue page's section is for phones; computers already have Redmine's own file field */
+@media screen and (min-width: 900px) {
+  .pwa-issue-photos { display: none; }
+}
 .pwa-pick-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; }
 .pwa-button {
   display: inline-flex;
