@@ -26,6 +26,7 @@ class PwaController < ApplicationController
     # Always checked for a new version, so a plugin update reaches phones on their next visit
     response.headers['Cache-Control'] = 'no-cache'
     response.headers['Service-Worker-Allowed'] = root_path
+    @extra_scripts = hook_results(:pwa_service_worker_scripts)
     render template: 'pwa/service_worker', formats: [:js], content_type: 'text/javascript', layout: false
   end
 
@@ -77,6 +78,12 @@ class PwaController < ApplicationController
       [l(:button_log_time), new_time_entry_path]
     ]
     small = RedminePwa::Icon.url(helpers, 'any-192')
+    list += hook_results(:pwa_manifest_shortcuts).map { |s| [s[:name] || s['name'], s[:url] || s['url']] }
     list.map { |name, url| { name: name, url: url, icons: [{ src: small, sizes: '192x192' }] } }
+  end
+
+  # What other plugins add through a hook (see the README's Hooks). Each listener returns one item or a list.
+  def hook_results(name)
+    call_hook(name, controller: self).flatten.compact_blank
   end
 end

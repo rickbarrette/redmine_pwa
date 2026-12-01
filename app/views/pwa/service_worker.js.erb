@@ -9,6 +9,10 @@ const CACHE = `redmine-pwa-${VERSION}`
 const SHARED_CACHE = "redmine-pwa-shared"
 const OFFLINE = <%= raw pwa_offline_path.to_json %>
 const SHARE = <%= raw pwa_share_path.to_json %>
+<% if @extra_scripts.present? -%>
+// Added by other plugins (hook :pwa_service_worker_scripts), e.g. push notifications
+importScripts(<%= raw @extra_scripts.map(&:to_json).join(', ') %>)
+<% end -%>
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.add(OFFLINE)).then(() => self.skipWaiting()))

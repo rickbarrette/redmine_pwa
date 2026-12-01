@@ -16,6 +16,7 @@ module RedminePwa
       config = {
         serviceWorker: pwa_service_worker_path,
         loggedIn: User.current.logged?,
+        photo: { maxEdge: RedminePwa.photo_max_edge, quality: RedminePwa.photo_quality },
         labels: {
           back: l(:button_pwa_back),
           install: l(:label_pwa_install),
@@ -34,7 +35,7 @@ module RedminePwa
         tag.link(rel: 'apple-touch-icon', href: RedminePwa::Icon.url(self, 'apple-180')),
         javascript_tag("window.RedminePwa = #{config.to_json};"),
         stylesheet_link_tag('pwa', plugin: :redmine_pwa),
-        javascript_include_tag('pwa', plugin: :redmine_pwa)
+        javascript_include_tag('pwa', 'pwa_photo', plugin: :redmine_pwa)
       ])
     end
 

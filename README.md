@@ -36,6 +36,19 @@ To stay signed in on the phone, turn on **Administration › Settings › Authen
 * An uploaded icon is kept as `files/redmine_pwa/icon.png` (Redmine's attachments folder, so it survives upgrades). Each size (192 and 512 px, Android's maskable 512 px, iPhone's 180 px) is made from it the first time it's asked for, and served from `/pwa/icons/<size>.png?v=<version>`.
 * Files upload one at a time to `/issues/:id/pwa/uploads` (progress shows, and no request gets too big), then `/issues/:id/pwa/attach` adds them to the issue with the note. Redmine's own `/uploads.json` only accepts API keys, not the signed-in session.
 
+## Hooks for other plugins
+
+Other plugins add to the app through these, so their code stays in their own plugin. A listener returns one item or a list.
+
+| Hook | Called from | Return |
+|---|---|---|
+| `:pwa_service_worker_scripts` | `/service-worker.js` | Script paths (same site) for the service worker to `importScripts`, e.g. a `push` handler. Add `?v=<version>` so phones pick up changes. |
+| `:pwa_manifest_shortcuts` | `/manifest.webmanifest` | `{ name:, url: }` shortcuts added after the plugin's own. The manifest is public and cached for an hour, so these are the same for everyone. |
+
+The context holds `controller:` for building URLs.
+
+Every page also gets `RedminePwa.shrinkPhoto(file)` (a Promise of the shrunk File, using the photo settings above) and `RedminePwa.shrink(file, maxEdge, quality)`.
+
 ## Tests
 
 ```
