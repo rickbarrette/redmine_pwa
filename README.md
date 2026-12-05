@@ -49,6 +49,10 @@ The context holds `controller:` for building URLs.
 
 Every page also gets `RedminePwa.shrinkPhoto(file)` (a Promise of the shrunk File, using the photo settings above) and `RedminePwa.shrink(file, maxEdge, quality)`.
 
+## Staff guide
+
+The Phone app pages in `doc/` are shown in the wiki's staff guide when [redmine_qbo](https://github.com/rickbarrette/redmine_qbo) (2026.12.1 or later) is installed: they register through its `:qbo_docs` hook, with the settings figures they mention through `:qbo_doc_values`. `doc/extends/chat/` adds a pointer to redmine_chat's Notifications page. Without redmine_qbo, nothing changes.
+
 ## Tests
 
 ```

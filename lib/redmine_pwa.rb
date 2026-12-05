@@ -27,6 +27,7 @@ module RedminePwa
 
   def self.setup
     RedminePwa::Hooks
+    RedminePwa::DocsHookListener
   end
 
   def self.settings
