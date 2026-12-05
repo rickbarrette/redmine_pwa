@@ -1,0 +1,21 @@
+<% labels = { on: l(:label_pwa_push_on), blocked: l(:label_pwa_push_blocked), ios: l(:label_pwa_push_ios), unsupported: l(:label_pwa_push_unsupported) } %>
+<fieldset class="box tabular pwa-push-control" data-labels="<%= labels.to_json %>">
+  <legend><%= l(:label_pwa_push) %></legend>
+  <p>
+    <label><%= l(:label_pwa_push_devices) %></label>
+    <span class="pwa-push-devices">
+      <% subscriptions = user.pwa_push_subscriptions.order(:created_at).to_a %>
+      <% if subscriptions.empty? %>
+        <em><%= l(:label_pwa_push_no_devices) %></em><br>
+      <% end %>
+      <% subscriptions.each do |subscription| %>
+        <%= subscription.device_name %>
+        <small>(<%= l(:label_pwa_push_device_added, time: format_date(subscription.created_at)) %>)</small>
+        <%= link_to l(:label_pwa_remove), pwa_push_subscription_path(subscription), method: :delete,
+                    data: { confirm: l(:text_are_you_sure) }, class: 'icon-only icon-del', title: l(:label_pwa_remove) %><br>
+      <% end %>
+      <button type="button" class="pwa-push-enable" hidden><%= l(:button_pwa_push_enable) %></button>
+      <em class="pwa-push-state info"></em>
+    </span>
+  </p>
+</fieldset>

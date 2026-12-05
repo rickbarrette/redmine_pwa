@@ -9,6 +9,8 @@ const CACHE = `redmine-pwa-${VERSION}`
 const SHARED_CACHE = "redmine-pwa-shared"
 const OFFLINE = <%= raw pwa_offline_path.to_json %>
 const SHARE = <%= raw pwa_share_path.to_json %>
+const PUSH_RENEW = <%= raw pwa_push_subscription_renew_path.to_json %>
+const ROOT = <%= raw root_path.to_json %>
 <% if @extra_scripts.present? -%>
 // Added by other plugins (hook :pwa_service_worker_scripts), e.g. push notifications
 importScripts(<%= raw @extra_scripts.map(&:to_json).join(', ') %>)
@@ -57,3 +59,50 @@ async function receiveShare(request) {
     return Response.redirect(`${SHARE}?missed=1`, 303)
   }
 }
+
+// Push notifications sent with RedminePwa::Push.notify (the :pwa_push hook). Other plugins' own payloads (no
+// type "pwa") are left to their scripts imported above, e.g. redmine_chat's.
+self.addEventListener("push", (event) => {
+  let data = {}
+  try { data = event.data ? event.data.json() : {} } catch (e) { data = {} }
+  if (data.type !== "pwa") return
+  event.waitUntil(self.registration.showNotification(data.title || "Redmine", {
+    body: data.body || "",
+    tag: data.tag,
+    renotify: true,
+    timestamp: Date.now(),
+    data: { url: data.url || ROOT }
+  }))
+})
+
+// Tapping one opens its page: in an open Redmine window if there is one
+self.addEventListener("notificationclick", (event) => {
+  if (!event.notification.tag || !event.notification.tag.startsWith("redmine-pwa-")) return
+  event.notification.close()
+  const url = new URL((event.notification.data || {}).url || ROOT, self.location.origin).href
+  event.waitUntil((async () => {
+    const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true })
+    const tab = windows.find((w) => w.focused) || windows[0]
+    if (tab) {
+      await tab.focus()
+      if (tab.navigate) { try { await tab.navigate(url); return } catch (e) {} }
+    }
+    await self.clients.openWindow(url)
+  })())
+})
+
+// Chrome replaces a subscription now and then. Without this the server keeps the old one, the push service
+// turns it away, and the phone gets nothing until the app is next opened.
+self.addEventListener("pushsubscriptionchange", (event) => {
+  const old = event.oldSubscription
+  if (!old) return // nothing to prove it was ours: the page registers the new one when it's next opened
+  event.waitUntil((async () => {
+    const sub = event.newSubscription ||
+      await self.registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: old.options.applicationServerKey })
+    await fetch(PUSH_RENEW, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ old_subscription: old.toJSON(), subscription: sub.toJSON() })
+    })
+  })().catch(() => {}))
+})

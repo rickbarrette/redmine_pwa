@@ -48,3 +48,13 @@ en:
   error_pwa_icon_too_small: "The icon must be at least %{size}×%{size} pixels."
   error_pwa_icon_too_big: The icon file is too big (10 MB at most).
   error_pwa_icon_no_convert: "ImageMagick isn't installed on the server, so icons can't be resized."
+  label_pwa_push: Notifications
+  label_pwa_push_devices: Notifications on
+  label_pwa_push_no_devices: No devices yet
+  label_pwa_push_device_added: "added %{time}"
+  button_pwa_push_enable: Turn on notifications on this device
+  label_pwa_push_on: Notifications are on for this device.
+  label_pwa_push_blocked: Notifications are blocked for this site in the browser's settings.
+  label_pwa_push_ios: "On iPhone, notifications need Redmine on the home screen: Share › Add to Home Screen, then open it from there."
+  label_pwa_push_unsupported: This browser can't show notifications from Redmine.
+

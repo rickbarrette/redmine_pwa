@@ -28,6 +28,12 @@ module RedminePwa
   def self.setup
     RedminePwa::Hooks
     RedminePwa::DocsHookListener
+    User.include RedminePwa::UserPatch
+  end
+
+  # Where the uploaded icon and the push keys are kept: Redmine's attachments folder, so they survive upgrades
+  def self.storage_dir
+    File.join(Attachment.storage_path, 'redmine_pwa')
   end
 
   def self.settings

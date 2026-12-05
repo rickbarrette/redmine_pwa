@@ -28,4 +28,10 @@ RedmineApp::Application.routes.draw do
   # Each file uploads on its own, then all of them are added to the issue in one history entry with the note
   post 'issues/:issue_id/pwa/uploads', to: 'pwa_uploads#upload', as: :pwa_issue_upload
   post 'issues/:issue_id/pwa/attach', to: 'pwa_uploads#attach', as: :pwa_issue_attach
+
+  # Push notifications: this device on/off, removing one from My account, and the service worker's renewal
+  post 'pwa/push/subscriptions', to: 'pwa_push_subscriptions#create', as: :pwa_push_subscriptions
+  delete 'pwa/push/subscriptions', to: 'pwa_push_subscriptions#destroy'
+  post 'pwa/push/subscriptions/renew', to: 'pwa_push_subscription_renewals#create', as: :pwa_push_subscription_renew
+  delete 'pwa/push/subscriptions/:id', to: 'pwa_push_subscriptions#remove', as: :pwa_push_subscription
 end

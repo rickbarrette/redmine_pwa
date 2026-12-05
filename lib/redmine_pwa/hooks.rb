@@ -17,6 +17,7 @@ module RedminePwa
         serviceWorker: pwa_service_worker_path,
         loggedIn: User.current.logged?,
         photo: { maxEdge: RedminePwa.photo_max_edge, quality: RedminePwa.photo_quality },
+        push: push_config(context[:controller]),
         labels: {
           back: l(:button_pwa_back),
           install: l(:label_pwa_install),
@@ -35,9 +36,36 @@ module RedminePwa
         tag.link(rel: 'apple-touch-icon', href: RedminePwa::Icon.url(self, 'apple-180')),
         javascript_tag("window.RedminePwa = #{config.to_json};"),
         stylesheet_link_tag('pwa', plugin: :redmine_pwa),
-        javascript_include_tag('pwa', 'pwa_photo', plugin: :redmine_pwa)
+        javascript_include_tag('pwa', 'pwa_photo', 'pwa_push', plugin: :redmine_pwa)
       ])
     end
+
+    # Other plugins send a push notification through this hook, so they don't depend on this plugin:
+    #   Redmine::Hook.call_hook(:pwa_push, user:, title:, body:, url:, tag:)
+    # Nothing happens for someone with no device turned on, or when this plugin isn't installed.
+    def pwa_push(context = {})
+      RedminePwa::Push.notify(context[:user], title: context[:title], body: context[:body], url: context[:url],
+                                              tag: context[:tag])
+      nil
+    end
+
+    # My account: the devices that get notifications, and turning them on for this one
+    render_on :view_my_account_preferences, partial: 'redmine_pwa/my_account_push'
+
+    private
+
+    # What pwa_push.js needs to turn notifications on (signed in only)
+    def push_config(controller)
+      return nil unless User.current.logged?
+
+      {
+        key: RedminePwa::Vapid.public_key,
+        subscriptions: pwa_push_subscriptions_path,
+        impersonating: controller&.session&.[](:true_user_id).present?
+      }
+    end
+
+    public
 
     # The issue page: Take photo and Add files, for people who can add files to the issue
     render_on :view_issues_show_description_bottom, partial: 'redmine_pwa/issue_photos'
