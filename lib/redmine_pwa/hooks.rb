@@ -27,6 +27,9 @@ module RedminePwa
         }
       }
       safe_join([
+        # Replaces Redmine's viewport tag (the last one wins): viewport-fit=cover makes iPads/iPhones report the
+        # status bar's height in env(safe-area-inset-top), which pwa.css uses to keep the header out from under it
+        tag.meta(name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover'),
         tag.link(rel: 'manifest', href: pwa_manifest_path),
         tag.meta(name: 'theme-color', content: RedminePwa::THEME_COLOR),
         tag.meta(name: 'mobile-web-app-capable', content: 'yes'),

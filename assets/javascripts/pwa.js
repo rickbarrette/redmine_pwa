@@ -17,7 +17,24 @@
       navigator.serviceWorker.register(config.serviceWorker).catch(function () {});
     });
   }
-  if (standalone) document.documentElement.classList.add('pwa-standalone');
+  if (standalone) {
+    document.documentElement.classList.add('pwa-standalone');
+    // iPads (and iPhones) draw the installed app under the status bar; viewport-fit=cover makes
+    // env(safe-area-inset-*) report its height so pwa.css can push the header below it
+    var viewport = document.querySelector('meta[name="viewport"]');
+    if (viewport && viewport.content.indexOf('viewport-fit') === -1) viewport.content += ', viewport-fit=cover';
+    // iPadOS reports a safe-area inset of 0 but still blurs the top of the page under its status bar. The window
+    // is taller than the page by the status bar's height, so pwa.css pads the header by that much instead.
+    if (ios) {
+      var fitStatusBar = function () {
+        var bar = window.outerHeight - window.innerHeight;
+        document.documentElement.style.setProperty('--pwa-ios-bar', (bar > 0 && bar <= 64 ? bar : 0) + 'px');
+      };
+      fitStatusBar();
+      window.addEventListener('resize', fitStatusBar);
+      window.addEventListener('orientationchange', fitStatusBar);
+    }
+  }
 
   // Android: keep the browser's install prompt for our menu link
   window.addEventListener('beforeinstallprompt', function (e) {

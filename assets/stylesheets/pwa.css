@@ -1,5 +1,33 @@
 /* Redmine PWA. Colours come from Redmine's --oc-* variables, so redmine_dark_mode recolours them. */
 
+/* ---- Installed app: keep the header out from under the status bar ----
+   env(safe-area-inset-top) is the status bar's height where the browser reports it; on iPads it's 0, so pwa.js
+   sets --pwa-ios-bar from the window/page height difference instead (0 everywhere else) */
+html.pwa-standalone { --pwa-safe-top: max(env(safe-area-inset-top, 0px), var(--pwa-ios-bar, 0px)); }
+html.pwa-standalone #top-menu { padding-block-start: var(--pwa-safe-top); }
+html.pwa-standalone div#sticky-issue-header { inset-block-start: var(--pwa-safe-top); }
+
+@media screen and (max-width: 899px) {
+  html.pwa-standalone #top-menu { padding-block-start: 0; }
+  html.pwa-standalone #header {
+    block-size: calc(64px + var(--pwa-safe-top));
+    padding-block-start: var(--pwa-safe-top);
+  }
+  html.pwa-standalone #project-jump.drdn,
+  html.pwa-standalone .pwa-back { inset-block-start: var(--pwa-safe-top); }
+  html.pwa-standalone #main { padding-block-start: calc(64px + var(--pwa-safe-top)); }
+  html.pwa-standalone div#sticky-issue-header { inset-block-start: calc(64px + var(--pwa-safe-top)); }
+  html.pwa-standalone .flyout-menu { padding-block-start: var(--pwa-safe-top); }
+}
+
+/* ---- Top menu on tablets: Redmine squeezes every link into one row, which breaks "My page" etc. over two
+   lines. Keep each link on one line and let the ones that don't fit move to a second row. ---- */
+@media screen and (min-width: 900px) {
+  #top-menu .top-menu__links:not(#account) { flex: 1 1 auto; min-inline-size: 0; }
+  #top-menu .top-menu__links ul { flex-wrap: wrap; row-gap: 2px; padding-block: 3px; }
+  #top-menu .top-menu__links a { white-space: nowrap; }
+}
+
 /* ---- Installed app: back button in the header ---- */
 .pwa-back {
   display: inline-flex;
