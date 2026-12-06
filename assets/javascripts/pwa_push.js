@@ -17,6 +17,16 @@
   var standalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
   var ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   var listeners = [];
+  // The endpoint this browser last registered, so the server can drop its row when the push service hands out a
+  // new one (otherwise My account keeps listing the old one until a push to it fails)
+  var STORED = 'redminePwaPushEndpoint';
+
+  function stored(value) {
+    try {
+      if (value === undefined) return localStorage.getItem(STORED);
+      if (value === null) localStorage.removeItem(STORED); else localStorage.setItem(STORED, value);
+    } catch (e) { return null; }
+  }
 
   function supported() {
     return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
@@ -77,12 +87,16 @@
       return existing;
     }).then(function (sub) {
       if (push.impersonating) return sub;
+      var previous = stored();
       return fetch(push.subscriptions, {
         method: 'POST',
         credentials: 'same-origin',
         headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrfToken() },
-        body: JSON.stringify({ subscription: sub.toJSON() })
-      }).then(function () { return sub; });
+        body: JSON.stringify({ subscription: sub.toJSON(), replaces: previous && previous !== sub.endpoint ? previous : null })
+      }).then(function (r) {
+        if (r.ok) stored(sub.endpoint);
+        return sub;
+      });
     });
   }
 
@@ -113,6 +127,29 @@
         reg.pushManager.getSubscription().then(function (sub) { if (sub) sub.unsubscribe(); }).catch(function () {});
       });
     }).catch(function () {});
+    stored(null);
+  }
+
+  function sha256(text) {
+    if (!window.crypto || !crypto.subtle) return Promise.resolve(null);
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)).then(function (buffer) {
+      return Array.prototype.map.call(new Uint8Array(buffer), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+    });
+  }
+
+  // Labels the listed device that is this browser (several can share a name, e.g. Safari and a Dock app)
+  function markThisDevice(container) {
+    if (!supported()) return;
+    registration().then(function (reg) {
+      return reg && reg.pushManager.getSubscription();
+    }).then(function (sub) {
+      return sub ? sha256(sub.endpoint) : null;
+    }).then(function (digest) {
+      container.querySelectorAll('.pwa-push-device').forEach(function (row) {
+        var label = row.querySelector('.pwa-push-this');
+        if (label) label.hidden = !digest || row.getAttribute('data-digest') !== digest;
+      });
+    }).catch(function () {});
   }
 
   // My account's "Notifications on" row (redmine_pwa/_my_account_push.html.erb)
@@ -123,6 +160,7 @@
     function render(s) {
       if (button) button.hidden = s !== 'off';
       if (note) note.textContent = labels[s] || '';
+      markThisDevice(container);
     }
     if (button) button.addEventListener('click', function (e) { e.preventDefault(); enable(); });
     // Send a test notification: shows how long one takes to reach each device

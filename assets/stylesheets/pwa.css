@@ -212,3 +212,6 @@
 .pwa-icon-custom .pwa-icon-remove { display: inline-block; }
 .pwa-icon-custom .pwa-icon-background { display: block; }
 .pwa-icon-status.flash { display: block; margin: 6px 0; }
+
+/* My account › Notifications: the row that is this browser */
+.pwa-push-this { font-size: 0.85em; padding: 0 0.4em; border-radius: 3px; background: #628db6; color: #fff; }

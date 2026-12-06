@@ -19,15 +19,32 @@ class PwaPushSubscription < ApplicationRecord
     Digest::SHA256.hexdigest(endpoint.to_s)
   end
 
+  # How often a device checking in unchanged updates its "seen" time (pages check in on every load)
+  SEEN_EVERY = 1.hour
+
   # Saves a device for someone. A shared phone's subscription moves to whoever signed in last.
-  def self.register(user, endpoint:, p256dh:, auth:, user_agent: nil)
+  # replaces: the endpoint this browser registered before (it remembers it), when the push service has given it a
+  # new one since; that device's row is removed if it's the same person's, so the list keeps one row per browser.
+  def self.register(user, endpoint:, p256dh:, auth:, user_agent: nil, replaces: nil)
     subscription = find_or_initialize_by(endpoint_digest: digest(endpoint))
     subscription.assign_attributes(user: user, endpoint: endpoint, p256dh: p256dh, auth: auth,
                                    user_agent: user_agent.to_s.truncate(255))
-    subscription.save
+    if subscription.changed?
+      subscription.save
+    elsif subscription.updated_at < SEEN_EVERY.ago
+      subscription.touch
+    end
+    if subscription.persisted? && replaces.present? && digest(replaces) != subscription.endpoint_digest
+      user.pwa_push_subscriptions.where(endpoint_digest: digest(replaces)).delete_all
+    end
     subscription
   rescue ActiveRecord::RecordNotUnique
     retry
+  end
+
+  # A short id to tell devices with the same name apart (the start of the endpoint's digest)
+  def short_id
+    endpoint_digest.to_s[0, 6]
   end
 
   # The push service gave this device a new subscription. Another row may hold the new endpoint already (the page

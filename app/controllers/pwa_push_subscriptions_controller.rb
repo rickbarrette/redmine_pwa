@@ -22,7 +22,8 @@ class PwaPushSubscriptionsController < ApplicationController
     subscription = PwaPushSubscription.register(User.current, endpoint: sub[:endpoint].to_s,
                                                               p256dh: sub.dig(:keys, :p256dh).to_s,
                                                               auth: sub.dig(:keys, :auth).to_s,
-                                                              user_agent: request.user_agent)
+                                                              user_agent: request.user_agent,
+                                                              replaces: params[:replaces].presence&.to_s)
     return render_errors(subscription.errors.full_messages) unless subscription.persisted?
 
     render json: { id: subscription.id }, status: :created

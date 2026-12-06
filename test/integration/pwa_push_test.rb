@@ -161,6 +161,39 @@ class PwaPushTest < Redmine::IntegrationTest
     assert_match(/: push\.example gone, removed \(\d+ ms\)\z/, lines.last)
   end
 
+  def test_a_browser_with_a_new_subscription_drops_its_old_row
+    old = device(User.find(2), 'old')
+    someone_elses = device(User.find(3), 'theirs')
+    log_user('jsmith', 'jsmith')
+    post '/pwa/push/subscriptions', params: { subscription: SUBSCRIPTION, replaces: old.endpoint }, as: :json
+    assert_response :created
+    assert_not PwaPushSubscription.exists?(old.id)
+    post '/pwa/push/subscriptions', params: { subscription: SUBSCRIPTION, replaces: someone_elses.endpoint }, as: :json
+    assert PwaPushSubscription.exists?(someone_elses.id), "only your own rows go"
+    post '/pwa/push/subscriptions', params: { subscription: SUBSCRIPTION, replaces: SUBSCRIPTION[:endpoint] }, as: :json
+    assert_equal 1, User.find(2).pwa_push_subscriptions.count, 'the same endpoint stays'
+  end
+
+  def test_checking_in_updates_seen_at_most_hourly
+    subscription = device(User.find(2))
+    subscription.update_column(:updated_at, 30.minutes.ago)
+    assert_no_changes(-> { subscription.reload.updated_at }) { device(User.find(2)) }
+    subscription.update_column(:updated_at, 2.hours.ago)
+    device(User.find(2))
+    assert_operator subscription.reload.updated_at, :>, 1.minute.ago
+  end
+
+  def test_my_account_tells_devices_with_the_same_name_apart
+    subscription = device(User.find(2))
+    subscription.update_columns(last_used_at: 3.hours.ago)
+    log_user('jsmith', 'jsmith')
+    get '/my/account'
+    assert_select ".pwa-push-device[data-digest='#{subscription.endpoint_digest}']" do
+      assert_select '.pwa-push-this[hidden]'
+      assert_select 'small', text: /#{subscription.short_id}, added .*, seen .* ago, last notified about 3 hours ago/
+    end
+  end
+
   def test_a_test_notification_goes_to_your_devices_and_says_how_long_it_took
     log_user('jsmith', 'jsmith')
     post '/pwa/push/test', as: :json

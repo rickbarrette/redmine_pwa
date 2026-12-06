@@ -8,6 +8,8 @@ Open **My account** and click **Turn on notifications on this device** under **N
 
 **Notifications on** lists your devices. Click the bin next to one to stop it.
 
+The device you're using is marked **this device**. Each one also shows a short code, when it was added, when it last checked in ("seen") and when it last got a notification. Two rows with the same name, like two "Safari on Mac", are separate notification setups in that browser: a Safari window and Redmine added to the Dock, say, or two Safari profiles. Open My account in each to see which is which, and remove the ones you don't use.
+
 ## Checking they arrive on time
 
 Click **Send a test notification** and lock your phone. The notification says how many seconds it took to arrive; a few seconds is normal.

@@ -51,7 +51,9 @@ en:
   label_pwa_push: Notifications
   label_pwa_push_devices: Notifications on
   label_pwa_push_no_devices: No devices yet
-  label_pwa_push_device_added: "added %{time}"
+  label_pwa_push_device_details: "%{id}, added %{added}, seen %{seen} ago"
+  label_pwa_push_device_notified: "last notified %{time} ago"
+  label_pwa_push_this_device: this device
   button_pwa_push_enable: Turn on notifications on this device
   label_pwa_push_on: Notifications are on for this device.
   label_pwa_push_blocked: Notifications are blocked for this site in the browser's settings.

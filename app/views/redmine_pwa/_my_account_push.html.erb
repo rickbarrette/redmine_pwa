@@ -9,8 +9,14 @@
         <em><%= l(:label_pwa_push_no_devices) %></em><br>
       <% end %>
       <% subscriptions.each do |subscription| %>
+        <span class="pwa-push-device" data-digest="<%= subscription.endpoint_digest %>">
         <%= subscription.device_name %>
-        <small>(<%= l(:label_pwa_push_device_added, time: format_date(subscription.created_at)) %>)</small>
+        <strong class="pwa-push-this" hidden><%= l(:label_pwa_push_this_device) %></strong>
+        <small title="<%= subscription.endpoint_digest %>">(<%= l(:label_pwa_push_device_details,
+                    id: subscription.short_id, added: format_date(subscription.created_at),
+                    seen: distance_of_time_in_words(Time.now, subscription.updated_at)) %><%=
+                  ", #{l(:label_pwa_push_device_notified, time: distance_of_time_in_words(Time.now, subscription.last_used_at))}" if subscription.last_used_at %>)</small>
+        </span>
         <%= link_to l(:label_pwa_remove), pwa_push_subscription_path(subscription), method: :delete,
                     data: { confirm: l(:text_are_you_sure) }, class: 'icon-only icon-del', title: l(:label_pwa_remove) %><br>
       <% end %>
