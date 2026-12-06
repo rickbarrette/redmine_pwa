@@ -32,6 +32,15 @@ class PwaAppTest < Redmine::IntegrationTest
     assert_equal '/issues/new', manifest['shortcuts'].first['url']
   end
 
+  def test_login_ignores_service_worker_referer
+    get '/login', headers: { 'Referer' => 'http://www.example.com/service-worker.js' }
+    assert_response :success
+    assert_select 'input[name=back_url]', 0
+
+    get '/login', headers: { 'Referer' => 'http://www.example.com/issues/1' }
+    assert_select 'input[name=back_url][value=?]', '/issues/1'
+  end
+
   def test_short_name_setting
     with_settings plugin_redmine_pwa: { 'short_name' => 'Shop' }, app_title: 'Shop Redmine' do
       get '/manifest.webmanifest'

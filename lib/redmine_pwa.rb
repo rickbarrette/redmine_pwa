@@ -29,6 +29,7 @@ module RedminePwa
     RedminePwa::Hooks
     RedminePwa::DocsHookListener
     User.include RedminePwa::UserPatch
+    ApplicationController.prepend RedminePwa::BackUrlPatch
   end
 
   # Where the uploaded icon and the push keys are kept: Redmine's attachments folder, so they survive upgrades
