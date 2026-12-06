@@ -10,8 +10,8 @@
 
 # Sends a notification made by RedminePwa::Push.notify to someone's devices
 class PwaPushJob < ApplicationJob
-  def perform(user_id, payload)
+  def perform(user_id, payload, ttl = nil)
     user = User.active.find_by(id: user_id)
-    RedminePwa::Push.send_to(user, payload) if user
+    RedminePwa::Push.send_to(user, payload, ttl: ttl, due_at: scheduled_at || enqueued_at) if user
   end
 end

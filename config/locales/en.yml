@@ -57,4 +57,10 @@ en:
   label_pwa_push_blocked: Notifications are blocked for this site in the browser's settings.
   label_pwa_push_ios: "On iPhone, notifications need Redmine on the home screen: Share › Add to Home Screen, then open it from there."
   label_pwa_push_unsupported: This browser can't show notifications from Redmine.
-
+  button_pwa_push_test: Send a test notification
+  label_pwa_push_test_title: Test notification
+  text_pwa_push_test_body: "Sent from Redmine at %{time}."
+  text_pwa_push_test_sent: "Sent to %{count} device(s). Lock your phone now: when it arrives, it says how long it took."
+  text_pwa_push_test_no_devices: Turn on notifications on a device first.
+  text_pwa_push_test_failed: The test couldn't be sent. Check your connection and try again.
+  text_pwa_push_arrived: "Arrived %{seconds} seconds after it was sent."

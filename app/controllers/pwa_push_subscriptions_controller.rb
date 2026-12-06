@@ -34,6 +34,17 @@ class PwaPushSubscriptionsController < ApplicationController
     head :no_content
   end
 
+  # My account's "Send a test notification": to all of this person's devices, saying how long it took to arrive
+  def test
+    count = User.current.pwa_push_subscriptions.count
+    return render_errors([l(:text_pwa_push_test_no_devices)]) if count.zero?
+
+    RedminePwa::Push.notify(User.current, title: l(:label_pwa_push_test_title),
+                                          body: l(:text_pwa_push_test_body, time: User.current.convert_time_to_user_timezone(Time.now).strftime('%H:%M:%S')),
+                                          url: my_account_path, tag: "test-#{SecureRandom.hex(3)}", timing: true)
+    render json: { message: l(:text_pwa_push_test_sent, count: count) }
+  end
+
   # From My account's list
   def remove
     User.current.pwa_push_subscriptions.where(id: params[:id]).delete_all

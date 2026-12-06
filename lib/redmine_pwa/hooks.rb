@@ -41,11 +41,11 @@ module RedminePwa
     end
 
     # Other plugins send a push notification through this hook, so they don't depend on this plugin:
-    #   Redmine::Hook.call_hook(:pwa_push, user:, title:, body:, url:, tag:)
+    #   Redmine::Hook.call_hook(:pwa_push, user:, title:, body:, url:, tag:, ttl:)
     # Nothing happens for someone with no device turned on, or when this plugin isn't installed.
     def pwa_push(context = {})
       RedminePwa::Push.notify(context[:user], title: context[:title], body: context[:body], url: context[:url],
-                                              tag: context[:tag])
+                                              tag: context[:tag], ttl: context[:ttl])
       nil
     end
 

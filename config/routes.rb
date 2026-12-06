@@ -34,4 +34,5 @@ RedmineApp::Application.routes.draw do
   delete 'pwa/push/subscriptions', to: 'pwa_push_subscriptions#destroy'
   post 'pwa/push/subscriptions/renew', to: 'pwa_push_subscription_renewals#create', as: :pwa_push_subscription_renew
   delete 'pwa/push/subscriptions/:id', to: 'pwa_push_subscriptions#remove', as: :pwa_push_subscription
+  post 'pwa/push/test', to: 'pwa_push_subscriptions#test', as: :pwa_push_test
 end

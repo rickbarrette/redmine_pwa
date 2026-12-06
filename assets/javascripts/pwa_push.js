@@ -125,6 +125,22 @@
       if (note) note.textContent = labels[s] || '';
     }
     if (button) button.addEventListener('click', function (e) { e.preventDefault(); enable(); });
+    // Send a test notification: shows how long one takes to reach each device
+    var test = container.querySelector('.pwa-push-test');
+    var result = container.querySelector('.pwa-push-test-result');
+    if (test) test.addEventListener('click', function (e) {
+      e.preventDefault();
+      test.disabled = true;
+      fetch(test.getAttribute('data-url'), {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Accept': 'application/json', 'X-CSRF-Token': csrfToken() }
+      }).then(function (r) { return r.json(); }).then(function (data) {
+        if (result) result.textContent = data.message || (data.errors || []).join(' ');
+      }).catch(function () {
+        if (result) result.textContent = labels.testFailed || '';
+      }).finally(function () { test.disabled = false; });
+    });
     listeners.push(render);
     status().then(render);
   }

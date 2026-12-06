@@ -120,11 +120,67 @@ class PwaPushTest < Redmine::IntegrationTest
     Redmine::Hook.call_hook(:pwa_push, user: user, title: 'Timer', body: 'Still running', url: '/issues/1', tag: 'x')
     assert_no_enqueued_jobs only: PwaPushJob
     device(user)
-    Redmine::Hook.call_hook(:pwa_push, user: user, title: 'Timer', body: 'Still running', url: '/issues/1', tag: 'x')
+    Redmine::Hook.call_hook(:pwa_push, user: user, title: 'Timer', body: 'Still running', url: '/issues/1', tag: 'x',
+                                       ttl: 600)
     assert_enqueued_jobs 1, only: PwaPushJob
-    payload = JSON.parse(enqueued_jobs.last['arguments'].last)
+    _user_id, json, ttl = enqueued_jobs.last['arguments']
+    payload = JSON.parse(json)
     assert_equal({ 'type' => 'pwa', 'title' => 'Timer', 'body' => 'Still running', 'url' => '/issues/1',
-                   'tag' => 'redmine-pwa-x' }, payload)
+                   'tag' => 'redmine-pwa-x' }, payload.slice('type', 'title', 'body', 'url', 'tag'))
+    assert_in_delta Time.now.to_f * 1000, payload['sent_at'], 5000
+    assert_equal payload['sent_at'] + 600_000, payload['expires_at'], 'dropped by the phone if it arrives too late'
+    assert_equal 600, ttl
+  end
+
+  def test_the_push_service_is_told_how_long_to_keep_it
+    user = User.find(2)
+    device(user)
+    WebPush.expects(:payload_send).with { |args| args[:ttl] == 600 && args[:urgency] == 'high' }.returns(true)
+    RedminePwa::Push.send_to(user, { type: 'pwa' }, ttl: 600)
+    WebPush.expects(:payload_send).with { |args| args[:ttl] == 1.day.to_i }.returns(true)
+    RedminePwa::Push.send_to(user, { type: 'pwa' })
+  end
+
+  def test_each_push_is_logged_with_its_delay_and_each_device
+    user = User.find(2)
+    device(user).update_column(:user_agent, 'Mozilla/5.0 (Linux; Android 14) Chrome/120')
+    WebPush.stubs(:payload_send).returns(true)
+    lines = []
+    Rails.logger.stubs(:info).with { |line| lines << line if line.to_s.start_with?('[redmine_pwa]'); true }
+    RedminePwa::Push.send_to(user, { type: 'pwa', tag: 'redmine-pwa-t' }, due_at: 3.seconds.ago)
+    assert_match(/\A\[redmine_pwa\] push redmine-pwa-t to user #2, 3\.\ds after it was due: Chrome on Android \d+ ms\z/, lines.last)
+  end
+
+  def test_a_gone_device_is_logged_with_its_time_too
+    user = User.find(2)
+    device(user)
+    WebPush.stubs(:payload_send).raises(WebPush::ExpiredSubscription.new(stub(body: '', inspect: 'gone'), 'push.example'))
+    lines = []
+    Rails.logger.stubs(:warn).with { |line| lines << line if line.to_s.start_with?('[redmine_pwa]'); true }
+    RedminePwa::Push.send_to(user, { type: 'pwa', tag: 'redmine-pwa-t' })
+    assert_match(/: push\.example gone, removed \(\d+ ms\)\z/, lines.last)
+  end
+
+  def test_a_test_notification_goes_to_your_devices_and_says_how_long_it_took
+    log_user('jsmith', 'jsmith')
+    post '/pwa/push/test', as: :json
+    assert_response 422
+    assert_no_enqueued_jobs only: PwaPushJob
+    device(User.find(2))
+    get '/my/account'
+    assert_select 'button.pwa-push-test[data-url="/pwa/push/test"]'
+    post '/pwa/push/test', as: :json
+    assert_response :success
+    assert_match(/Sent to 1 device/, response.parsed_body['message'])
+    payload = JSON.parse(enqueued_jobs.last['arguments'][1])
+    assert_equal 'Test notification', payload['title']
+    assert payload['timing']
+  end
+
+  def test_service_worker_drops_late_ones_and_can_say_how_long_one_took
+    get '/service-worker.js'
+    assert_includes response.body, 'data.expires_at && now > data.expires_at'
+    assert_includes response.body, 'seconds after it was sent'
   end
 
   def test_delivery_goes_to_each_device_and_forgets_gone_ones

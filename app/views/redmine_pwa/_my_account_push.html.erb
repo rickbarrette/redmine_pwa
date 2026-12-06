@@ -1,4 +1,4 @@
-<% labels = { on: l(:label_pwa_push_on), blocked: l(:label_pwa_push_blocked), ios: l(:label_pwa_push_ios), unsupported: l(:label_pwa_push_unsupported) } %>
+<% labels = { on: l(:label_pwa_push_on), blocked: l(:label_pwa_push_blocked), ios: l(:label_pwa_push_ios), unsupported: l(:label_pwa_push_unsupported), testFailed: l(:text_pwa_push_test_failed) } %>
 <fieldset class="box tabular pwa-push-control" data-labels="<%= labels.to_json %>">
   <legend><%= l(:label_pwa_push) %></legend>
   <p>
@@ -15,7 +15,11 @@
                     data: { confirm: l(:text_are_you_sure) }, class: 'icon-only icon-del', title: l(:label_pwa_remove) %><br>
       <% end %>
       <button type="button" class="pwa-push-enable" hidden><%= l(:button_pwa_push_enable) %></button>
+      <% if subscriptions.any? %>
+        <button type="button" class="pwa-push-test" data-url="<%= pwa_push_test_path %>"><%= l(:button_pwa_push_test) %></button>
+      <% end %>
       <em class="pwa-push-state info"></em>
+      <em class="pwa-push-test-result info" role="status" aria-live="polite"></em>
     </span>
   </p>
 </fieldset>

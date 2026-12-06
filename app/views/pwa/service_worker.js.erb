@@ -11,6 +11,7 @@ const OFFLINE = <%= raw pwa_offline_path.to_json %>
 const SHARE = <%= raw pwa_share_path.to_json %>
 const PUSH_RENEW = <%= raw pwa_push_subscription_renew_path.to_json %>
 const ROOT = <%= raw root_path.to_json %>
+const TIMING = <%= raw l(:text_pwa_push_arrived).to_json %>
 <% if @extra_scripts.present? -%>
 // Added by other plugins (hook :pwa_service_worker_scripts), e.g. push notifications
 importScripts(<%= raw @extra_scripts.map(&:to_json).join(', ') %>)
@@ -66,8 +67,13 @@ self.addEventListener("push", (event) => {
   let data = {}
   try { data = event.data ? event.data.json() : {} } catch (e) { data = {} }
   if (data.type !== "pwa") return
+  const now = Date.now()
+  // Too late to be useful (e.g. "your timer stops in 15 minutes"): dropped rather than shown late
+  if (data.expires_at && now > data.expires_at) return
+  let body = data.body || ""
+  if (data.timing && data.sent_at) body = `${body}\n${TIMING.replace("%{seconds}", Math.max(0, (now - data.sent_at) / 1000).toFixed(1))}`
   event.waitUntil(self.registration.showNotification(data.title || "Redmine", {
-    body: data.body || "",
+    body,
     tag: data.tag,
     renotify: true,
     timestamp: Date.now(),

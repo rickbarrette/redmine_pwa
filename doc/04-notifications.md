@@ -8,6 +8,12 @@ Open **My account** and click **Turn on notifications on this device** under **N
 
 **Notifications on** lists your devices. Click the bin next to one to stop it.
 
+## Checking they arrive on time
+
+Click **Send a test notification** and lock your phone. The notification says how many seconds it took to arrive; a few seconds is normal.
+
+If it takes much longer on an Android phone, the phone is holding notifications back to save battery. Open **Settings › Apps › Chrome › Battery** and choose **Unrestricted** (notifications from the Redmine app come through Chrome).
+
 ## Shared phones
 
 A device notifies whoever last signed in on it. Signing out stops its notifications, so a shared phone doesn't keep notifying for the last person.
