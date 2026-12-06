@@ -13,7 +13,7 @@ Redmine::Plugin.register :redmine_pwa do
   author 'Rick Barrette'
   description 'Install Redmine on your phone as an app, share photos and files from other apps to an issue, ' \
               'and take photos on an issue (shrunk on the phone before they upload)'
-  version '2026.12.2'
+  version '2026.12.3'
   url 'https://github.com/rickbarrette/redmine_pwa'
   author_url 'https://barrettefabrication.com'
   requires_redmine version_or_higher: '7.0.0'
