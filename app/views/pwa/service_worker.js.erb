@@ -21,9 +21,18 @@ self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.add(OFFLINE)).then(() => self.skipWaiting()))
 })
 
+// Navigation preload: the browser asks for a page while this worker is still starting up, instead of after it.
+// Without it every page in the installed app waits for the worker to start first, which on a phone that's been
+// idle (the worker stopped) adds a noticeable delay before anything shows.
+async function enablePreload() {
+  if (self.registration.navigationPreload) {
+    try { await self.registration.navigationPreload.enable() } catch (e) {}
+  }
+}
+
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches.keys()
+    enablePreload().then(() => caches.keys())
       .then((keys) => Promise.all(keys.filter((k) => k.startsWith("redmine-pwa-") && k !== CACHE && k !== SHARED_CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   )
@@ -37,9 +46,21 @@ self.addEventListener("fetch", (event) => {
   if (request.method === "POST" && url.pathname === SHARE) {
     event.respondWith(receiveShare(request))
   } else if (request.method === "GET" && request.mode === "navigate") {
-    event.respondWith(fetch(request).catch(() => caches.match(OFFLINE)))
+    event.respondWith(navigate(event))
   }
 })
+
+// A page: the preloaded response when the browser started one, otherwise fetched now; the offline page when the
+// server can't be reached
+async function navigate(event) {
+  try {
+    const preloaded = await event.preloadResponse
+    if (preloaded) return preloaded
+    return await fetch(event.request)
+  } catch (e) {
+    return (await caches.match(OFFLINE)) || Response.error()
+  }
+}
 
 // Keeps what was shared (replacing anything shared earlier) and opens the page to pick the issue
 async function receiveShare(request) {
