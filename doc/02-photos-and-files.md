@@ -9,7 +9,10 @@ On a phone, every issue page has **Photos and files** under the description, if 
 3. Write a **Note** if you like. It goes in the issue's history with the files.
 4. Tap **Add to #…** (the issue's number).
 
-Everything is added in one history entry. The progress shows while it uploads. Keep the page open until it's done.
+Everything is added in one history entry. The progress shows while it uploads.
+
+> [!IMPORTANT]
+> Keep the page open until it's done.
 
 ## Photos are made smaller
 

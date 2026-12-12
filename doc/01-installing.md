@@ -15,7 +15,7 @@ Open Redmine in Safari and sign in. Open the menu (☰) and tap **Install app**,
 ## Using the app
 
 * **Back**: installed apps have no browser buttons, so a back arrow shows in the header.
-* **Shortcuts**: long-press the icon for **New issue**, **My issues**, **Chat** (when chat is installed), **Calendar** and **Log time**. Android shows only the first three.
+* **Shortcuts**: long-press the icon for **New issue**, **My issues**, **Calendar** and **Log time**. Android shows only the first three.
 * **Staying signed in**: tick **Stay logged in** when you sign in, if your Redmine offers it. Otherwise the app asks you to sign in again like the browser does.
 * **No connection**: when Redmine can't be reached, the app says you're offline. Tap **Try again** once you have a signal.
 
