@@ -20,7 +20,7 @@ class PwaHooksTest < Redmine::IntegrationTest
     end
 
     def pwa_manifest_shortcuts(_context)
-      { name: 'Example', url: '/example' }
+      [{ name: 'Example', url: '/example' }, { name: 'Up front', url: '/up-front', position: 2 }]
     end
   end
 
@@ -47,6 +47,16 @@ class PwaHooksTest < Redmine::IntegrationTest
     assert_equal 'Example', shortcut['name']
     assert_equal '/example', shortcut['url']
     assert shortcut['icons'].present?
+  end
+
+  def test_manifest_shortcut_can_ask_for_a_position
+    get '/manifest.webmanifest'
+    urls = JSON.parse(response.body)['shortcuts'].pluck('url')
+    # Ahead of Calendar, after My issues (other installed plugins may add theirs too)
+    assert_equal '/issues/new', urls[0]
+    assert urls.index('/up-front') < urls.index('/issues/calendar')
+    assert urls.index('/up-front') >= 2
+    assert_equal '/example', urls.last
   end
 
   def test_listener_removed_its_scripts_go

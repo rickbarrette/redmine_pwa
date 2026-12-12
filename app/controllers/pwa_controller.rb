@@ -69,7 +69,8 @@ class PwaController < ApplicationController
     { src: RedminePwa::Icon.url(helpers, variant), sizes: sizes, type: 'image/png', purpose: purpose }
   end
 
-  # Long-press the app icon: the pages used most
+  # Long-press the app icon: the pages used most. Android shows only the first three (the launcher's fourth slot is
+  # Chrome's Site settings), so order matters: a plugin's shortcut can ask for a place with position (0 is first).
   def shortcuts
     list = [
       [l(:label_issue_new), new_issue_path],
@@ -77,8 +78,12 @@ class PwaController < ApplicationController
       [l(:label_calendar), url_for(controller: 'calendars', action: 'show', only_path: true)],
       [l(:button_log_time), new_time_entry_path]
     ]
+    added = hook_results(:pwa_manifest_shortcuts).map(&:with_indifferent_access)
+    added.sort_by.with_index { |s, i| [s[:position] ? 0 : 1, s[:position].to_i, i] }.each do |s|
+      at = s[:position] ? s[:position].to_i.clamp(0, list.size) : list.size
+      list.insert(at, [s[:name], s[:url]])
+    end
     small = RedminePwa::Icon.url(helpers, 'any-192')
-    list += hook_results(:pwa_manifest_shortcuts).map { |s| [s[:name] || s['name'], s[:url] || s['url']] }
     list.map { |name, url| { name: name, url: url, icons: [{ src: small, sizes: '192x192' }] } }
   end
 

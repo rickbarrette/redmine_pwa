@@ -48,7 +48,7 @@ Other plugins add to the app through these, so their code stays in their own plu
 | Hook | Called from | Return |
 |---|---|---|
 | `:pwa_service_worker_scripts` | `/service-worker.js` | Script paths (same site) for the service worker to `importScripts`, e.g. a `push` handler. Add `?v=<version>` so phones pick up changes. |
-| `:pwa_manifest_shortcuts` | `/manifest.webmanifest` | `{ name:, url: }` shortcuts added after the plugin's own. The manifest is public and cached for an hour, so these are the same for everyone. |
+| `:pwa_manifest_shortcuts` | `/manifest.webmanifest` | `{ name:, url: }` shortcuts added after the plugin's own, or `{ name:, url:, position: }` to put one in a place (0 is first). Android shows only the first three. The manifest is public and cached for an hour, so these are the same for everyone. |
 
 A plugin that shouldn't depend on this one sends a push notification by calling a hook, which this plugin answers (nothing happens without it, or for someone with no device turned on):
 
